@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-type PageContentType = "category" | "blog";
+type PageContentType = "category" | "blog" | "contact";
 
 const getPageContentType = async (): Promise<{
 	[key: string]: PageContentType;
@@ -24,7 +24,13 @@ const getPageContentType = async (): Promise<{
 		};
 	}>((resolve) => {
 		setTimeout(() => {
-			resolve({ data: { "/blog": "blog", "/category": "category" } });
+			resolve({
+				data: {
+					"/blog": "blog",
+					"/category": "category",
+					"/contact": "contact",
+				},
+			});
 		}, 500);
 	});
 
@@ -56,6 +62,17 @@ async function CategoryPage({
 	return <div>Category Page {pageValue ?? "No page selected"}</div>;
 }
 
+async function ContactPage() {
+	"use cache";
+
+	cacheLife("hours");
+
+	// simulate a slow API call
+	await new Promise((resolve) => setTimeout(resolve, 350));
+
+	return <div>Contact Page</div>;
+}
+
 const page = new Date().getTime();
 
 async function CatchAllHeader() {
@@ -70,13 +87,14 @@ async function CatchAllHeader() {
 			<Link href="/blog">Blog</Link>
 			<Link href="/category">Category</Link>
 			<Link href={`/category?page=${page}`}>Category with page</Link>
+			<Link href="/contact">Contact</Link>
 			<Link href="/not-found">Not Found</Link>
 		</div>
 	);
 }
 
 export const generateStaticParams = async () => {
-	return [{ slug: ["blog"] }];
+	return [{ slug: ["blog"] }, { slug: ["contact"] }];
 };
 
 export default async function Home({ searchParams, params }: Props) {
@@ -100,6 +118,8 @@ export default async function Home({ searchParams, params }: Props) {
 			<div>
 				{pageContentType === "blog" ? (
 					<BlogPage />
+				) : pageContentType === "contact" ? (
+					<ContactPage />
 				) : (
 					<Suspense fallback={<div>Loading...</div>}>
 						<CategoryPage searchParams={searchParams} />
