@@ -1,20 +1,14 @@
+import { getRandomStuff } from "@/src/lib/get-random-stuff";
 import { cacheLife } from "next/cache";
-
-function getRandom() {
-	return {
-		number: Math.random(),
-		timestamp: new Date().getTime(),
-	};
-}
 
 export default async function CategoryCachedDiv() {
 	"use cache";
 
 	cacheLife({
-		expire: 5,
+		expire: 60 * 60,
 	});
 
-	const { number, timestamp } = getRandom();
+	const { number, timestamp } = getRandomStuff();
 
 	return (
 		<div>

@@ -3,16 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CategoryCachedDiv from "./CategoryCachedDiv";
+import { getRandomStuff } from "@/src/lib/get-random-stuff";
 
 type PageContentType = "category" | "blog" | "contact" | "terms";
 
 const getPageContentType = async (): Promise<{
 	[key: string]: PageContentType;
 }> => {
-	"use cache";
+	"use cache: remote";
 
 	cacheLife({
-		expire: 60 * 15,
+		expire: 60 * 5,
 	});
 
 	// const response = await fetch(`http://localhost:3000/api/random/`);
@@ -111,8 +112,6 @@ async function ContactPage() {
 	return <div>Contact Page</div>;
 }
 
-const page = new Date().getTime();
-
 async function CatchAllHeader() {
 	"use cache";
 
@@ -122,11 +121,24 @@ async function CatchAllHeader() {
 
 	return (
 		<div className="flex flex-row gap-2 [&>a]:text-lg [&>a]:font-bold">
-			<Link href="/blog">Blog</Link>
-			<Link href="/category">Category</Link>
-			<Link href={`/category?page=${page}`}>Category with page</Link>
-			<Link href="/contact">Contact</Link>
-			<Link href="/not-found">Not Found</Link>
+			<Link href="/blog" prefetch={false}>
+				Blog
+			</Link>
+			<Link href="/category" prefetch={false}>
+				Category
+			</Link>
+			<Link
+				href={`/category?page=${getRandomStuff().timestamp}`}
+				prefetch={false}
+			>
+				Category with page
+			</Link>
+			<Link href="/contact" prefetch={false}>
+				Contact
+			</Link>
+			<Link href={`/${getRandomStuff().number}`} prefetch={false}>
+				Not Found
+			</Link>
 		</div>
 	);
 }
@@ -146,7 +158,7 @@ async function TermsPage() {
 export const generateStaticParams = async () => {
 	return [
 		// { slug: ["blog"] },
-		// { slug: ["contact"] },
+		{ slug: ["contact"] },
 		// { slug: ["category"] },
 		{ slug: ["terms", "of-service"] },
 	];

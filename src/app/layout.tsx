@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Link from "next/link";
 import { cacheLife } from "next/cache";
+import HoverPrefetchLink from "./hover-prefetch-link";
+import "./globals.css";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -28,9 +28,11 @@ async function Header() {
 
 	return (
 		<header className="flex justify-center flex-row gap-2 [&>a]:text-lg [&>a]:font-bold">
-			<Link href="/">Main page</Link>
-			<Link href="/blog">Catch all slug page</Link>
-			<Link href="/cached-fetcher">Cached Fetcher</Link>
+			<HoverPrefetchLink href="/">Main page</HoverPrefetchLink>
+			<HoverPrefetchLink href="/blog">Catch all slug page</HoverPrefetchLink>
+			<HoverPrefetchLink href="/cached-fetcher">
+				Cached Fetcher
+			</HoverPrefetchLink>
 		</header>
 	);
 }
