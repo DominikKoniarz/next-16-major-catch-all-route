@@ -1,9 +1,9 @@
-import { cacheLife } from "next/cache";
+// import { cacheLife } from "next/cache";
 
 const fetcher = async () => {
 	// "use cache"; // this is not needed because the function is already cached
 
-	cacheLife({ revalidate: 10 }); // revalidate of the entire page is inherited from this function
+	// cacheLife({ revalidate: 10 }); // revalidate of the entire page is inherited from this function
 
 	await new Promise((resolve) => setTimeout(resolve, 1000));
 

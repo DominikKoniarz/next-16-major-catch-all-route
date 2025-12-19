@@ -2,13 +2,18 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import CategoryCachedDiv from "./CategoryCachedDiv";
 
-type PageContentType = "category" | "blog" | "contact";
+type PageContentType = "category" | "blog" | "contact" | "terms";
 
 const getPageContentType = async (): Promise<{
 	[key: string]: PageContentType;
 }> => {
 	"use cache";
+
+	cacheLife({
+		expire: 60 * 15,
+	});
 
 	// const response = await fetch(`http://localhost:3000/api/random/`);
 
@@ -29,6 +34,7 @@ const getPageContentType = async (): Promise<{
 					"/blog": "blog",
 					"/category": "category",
 					"/contact": "contact",
+					"/terms/of-service": "terms",
 				},
 			});
 		}, 500);
@@ -57,9 +63,41 @@ async function CategoryPage({
 }) {
 	const pageValue = await searchParams.then((p) => p.page);
 
-	await new Promise((resolve) => setTimeout(resolve, 300));
+	await artificialDelay(pageValue);
 
-	return <div>Category Page {pageValue ?? "No page selected"}</div>;
+	return (
+		<CategoryDiv pageValue={pageValue}>
+			<CategoryCachedDiv />
+		</CategoryDiv>
+	);
+}
+
+async function artificialDelay(pageValue: string | undefined) {
+	"use cache";
+
+	await new Promise((resolve) => setTimeout(resolve, pageValue ? 300 : 500));
+}
+
+async function CategoryDiv({
+	pageValue,
+	children,
+}: {
+	pageValue: string | undefined;
+	children: React.ReactNode;
+}) {
+	"use cache";
+
+	cacheLife("weeks");
+
+	console.log("CategoryDiv rendered", pageValue);
+
+	return (
+		<div>
+			Category Page {pageValue ?? "No page selected"}
+			<br />
+			{children}
+		</div>
+	);
 }
 
 async function ContactPage() {
@@ -93,8 +131,25 @@ async function CatchAllHeader() {
 	);
 }
 
+async function TermsPage() {
+	"use cache";
+
+	cacheLife({
+		revalidate: 60 * 60 * 24 * 30, // 1 month
+	});
+
+	await artificialDelay(undefined);
+
+	return <div>Terms Page</div>;
+}
+
 export const generateStaticParams = async () => {
-	return [{ slug: ["blog"] }, { slug: ["contact"] }];
+	return [
+		// { slug: ["blog"] },
+		// { slug: ["contact"] },
+		// { slug: ["category"] },
+		{ slug: ["terms", "of-service"] },
+	];
 };
 
 export default async function Home({ searchParams, params }: Props) {
@@ -120,6 +175,8 @@ export default async function Home({ searchParams, params }: Props) {
 					<BlogPage />
 				) : pageContentType === "contact" ? (
 					<ContactPage />
+				) : pageContentType === "terms" ? (
+					<TermsPage />
 				) : (
 					<Suspense fallback={<div>Loading...</div>}>
 						<CategoryPage searchParams={searchParams} />
